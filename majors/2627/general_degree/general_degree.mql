@@ -34,76 +34,88 @@ requirement writing "Two course credits in writing" [distribution] {
 // different language. The audit cannot tell which language the student placed in, so the
 // alternative path checks only the level reached. Earlier courses in a series may be taken
 // Credit/D/Fail; the final course needs a letter grade.
-requirement language_from_l1 "Language: L1, L2, and L3 in one language" [language]
-    when language_start = "L1" {
-  children exactly 3;
-  constraint from_l1_same_language "All in one language" in subtree language_from_l1: group course.subject same;
-  requirement language_from_l1_l1 "L1" { slot where course.distributionals contains "L1"; }
-  requirement language_from_l1_l2 "L2" { slot where course.distributionals contains "L2"; }
-  requirement language_from_l1_l3 "L3, for a letter grade" {
-    slot where course.distributionals contains "L3";
-    constraint from_l1_l3_final_letter "Final course for a letter grade": all where attempt.grading_mode = "letter";
-  }
-}
+requirement language "Language distributional requirement" [language] {
+  children exactly 1;
 
-requirement language_from_l2 "Language: L2, L3, and L4 in one language, or a different language through L3" [language]
-    when language_start = "L2" {
-  children at least 1;
-  requirement language_from_l2_same "L2, L3, and L4 in the placement language" {
+  requirement language_from_l1 "Language: L1, L2, and L3 in one language"
+      when language_start = "L1" {
     children exactly 3;
-    constraint from_l2_same_language "All in one language" in subtree language_from_l2_same: group course.subject same;
-    requirement language_from_l2_l2 "L2" { slot where course.distributionals contains "L2"; }
-    requirement language_from_l2_l3 "L3" { slot where course.distributionals contains "L3"; }
-    requirement language_from_l2_l4 "L4, for a letter grade" {
-      slot where course.distributionals contains "L4";
-      constraint from_l2_l4_final_letter "Final course for a letter grade": all where attempt.grading_mode = "letter";
+    constraint from_l1_same_language "All in one language" in subtree language_from_l1: group course.subject same;
+    requirement language_from_l1_l1 "L1" { slot where course.distributionals contains "L1"; }
+    requirement language_from_l1_l2 "L2" { slot where course.distributionals contains "L2"; }
+    requirement language_from_l1_l3 "L3, for a letter grade" {
+      slot where course.distributionals contains "L3";
+      constraint from_l1_l3_final_letter "Final course for a letter grade": all where attempt.grading_mode = "letter";
     }
   }
-  requirement language_from_l2_other "A different language through L3 (three courses)" {
-    courses at least 3 where course.distributionals overlaps ["L1", "L2", "L3"];
-    constraint from_l2_other_same_language "All in one language": group course.subject same;
-    constraint from_l2_other_final_letter "L3 for a letter grade":
-      at least 1 attempts where course.distributionals contains "L3" and attempt.grading_mode = "letter";
-  }
-}
 
-requirement language_from_l3 "Language: L3 and L4 in one language, or a different language through L3" [language]
-    when language_start = "L3" {
-  children at least 1;
-  requirement language_from_l3_same "L3 and L4 in the placement language" {
-    children exactly 2;
-    constraint from_l3_same_language "Both in one language" in subtree language_from_l3_same: group course.subject same;
-    requirement language_from_l3_l3 "L3" { slot where course.distributionals contains "L3"; }
-    requirement language_from_l3_l4 "L4, for a letter grade" {
-      slot where course.distributionals contains "L4";
-      constraint from_l3_l4_final_letter "Final course for a letter grade": all where attempt.grading_mode = "letter";
+  requirement language_from_l2 "Language: L2, L3, and L4 in one language, or a different language through L3"
+      when language_start = "L2" {
+    children at least 1;
+    requirement language_from_l2_same "L2, L3, and L4 in the placement language" {
+      children exactly 3;
+      constraint from_l2_same_language "All in one language" in subtree language_from_l2_same: group course.subject same;
+      requirement language_from_l2_l2 "L2" { slot where course.distributionals contains "L2"; }
+      requirement language_from_l2_l3 "L3" { slot where course.distributionals contains "L3"; }
+      requirement language_from_l2_l4 "L4, for a letter grade" {
+        slot where course.distributionals contains "L4";
+        constraint from_l2_l4_final_letter "Final course for a letter grade": all where attempt.grading_mode = "letter";
+      }
+    }
+    requirement language_from_l2_other "A different language through L3 (three courses)" {
+      children exactly 2;
+      constraint from_l2_other_same_language "All in one language" in subtree language_from_l2_other: group course.subject same;
+      requirement language_from_l2_other_final "L3 for a letter grade" {
+        slot where course.distributionals contains "L3" and attempt.grading_mode = "letter";
+      }
+      requirement language_from_l2_other_additional "Additional courses in the same language" {
+        courses at least 2 where course.distributionals overlaps ["L1", "L2", "L3"];
+      }
     }
   }
-  requirement language_from_l3_other "Two or more courses in a different language through L3" {
-    courses at least 2 where course.distributionals overlaps ["L1", "L2", "L3"];
-    constraint from_l3_other_same_language "All in one language": group course.subject same;
-    constraint from_l3_other_final_letter "L3 for a letter grade":
-      at least 1 attempts where course.distributionals contains "L3" and attempt.grading_mode = "letter";
+
+  requirement language_from_l3 "Language: L3 and L4 in one language, or a different language through L3"
+      when language_start = "L3" {
+    children at least 1;
+    requirement language_from_l3_same "L3 and L4 in the placement language" {
+      children exactly 2;
+      constraint from_l3_same_language "Both in one language" in subtree language_from_l3_same: group course.subject same;
+      requirement language_from_l3_l3 "L3" { slot where course.distributionals contains "L3"; }
+      requirement language_from_l3_l4 "L4, for a letter grade" {
+        slot where course.distributionals contains "L4";
+        constraint from_l3_l4_final_letter "Final course for a letter grade": all where attempt.grading_mode = "letter";
+      }
+    }
+    requirement language_from_l3_other "Two or more courses in a different language through L3" {
+      children exactly 2;
+      constraint from_l3_other_same_language "All in one language" in subtree language_from_l3_other: group course.subject same;
+      requirement language_from_l3_other_final "L3 for a letter grade" {
+        slot where course.distributionals contains "L3" and attempt.grading_mode = "letter";
+      }
+      requirement language_from_l3_other_additional "Additional courses in the same language" {
+        courses at least 1 where course.distributionals overlaps ["L1", "L2", "L3"];
+      }
+    }
   }
-}
 
-requirement language_from_l4 "Language: one L4 course, or a different language through L3" [language]
-    when language_start = "L4" {
-  slot where (course.distributionals contains "L4" or course.distributionals contains "L3")
-    and attempt.grading_mode = "letter";
-}
+  requirement language_from_l4 "Language: one L4 course, or a different language through L3"
+      when language_start = "L4" {
+    slot where (course.distributionals contains "L4" or course.distributionals contains "L3")
+      and attempt.grading_mode = "letter";
+  }
 
-requirement language_from_l5 "Language: one L5 course, or a different language through L2" [language]
-    when language_start = "L5" {
-  slot where (course.distributionals contains "L5" or course.distributionals contains "L2")
-    and attempt.grading_mode = "letter";
-}
+  requirement language_from_l5 "Language: one L5 course, or a different language through L2"
+      when language_start = "L5" {
+    slot where (course.distributionals contains "L5" or course.distributionals contains "L2")
+      and attempt.grading_mode = "letter";
+  }
 
-requirement language_native "Language: ENGL 1014, 1015, 1020, 1021, or 3450; an L5 course in the native language; or a third language through L2" [language]
-    when language_start = "native" {
-  slot where (course.code in ["ENGL1014", "ENGL1015", "ENGL1020", "ENGL1021", "ENGL3450"]
-      or course.distributionals contains "L5" or course.distributionals contains "L2")
-    and attempt.grading_mode = "letter";
+  requirement language_native "Language: ENGL 1014, 1015, 1020, 1021, or 3450; an L5 course in the native language; or a third language through L2"
+      when language_start = "native" {
+    slot where (course.code in ["ENGL1014", "ENGL1015", "ENGL1020", "ENGL1021", "ENGL3450"]
+        or course.distributionals contains "L5" or course.distributionals contains "L2")
+      and attempt.grading_mode = "letter";
+  }
 }
 
 // L1-L2 and L3-L4 courses satisfy both levels.
@@ -119,10 +131,16 @@ requirement other_courses "Other term courses" [elective] {
 constraint distribution_letter "Distributional courses taken for a letter grade" in roles [distribution]:
   all where attempt.grading_mode = "letter";
 
-constraint distribution_no_acceleration "Acceleration credits do not count toward distributional requirements" in roles [distribution, language]:
+constraint distribution_no_acceleration "Acceleration credits do not count toward distributional requirements" in roles [distribution]:
   all where attempt.source != "acceleration";
 
-constraint distribution_no_independent "Independent study does not count toward distributional requirements" in roles [distribution, language]:
+constraint distribution_no_independent "Independent study does not count toward distributional requirements" in roles [distribution]:
+  all where course.format != "independent_study";
+
+constraint language_no_acceleration "Acceleration credits do not count toward the language requirement" in subtree language:
+  all where attempt.source != "acceleration";
+
+constraint language_no_independent "Independent study does not count toward the language requirement" in subtree language:
   all where course.format != "independent_study";
 
 constraint total_courses "Thirty-six term courses in all" in program:
@@ -147,7 +165,7 @@ constraint first_year_qr "One QR course credit in the first year" when first_yea
 constraint first_year_wr "One WR course credit in the first year" when first_year_skills != "qr_language" in requirements [writing]:
   at least 1 credits where attempt.year_of_study <= 1;
 
-constraint first_year_language "One language course credit in the first year" when first_year_skills != "qr_wr" in roles [language]:
+constraint first_year_language "One language course credit in the first year" when first_year_skills != "qr_wr" in subtree language:
   at least 1 credits where attempt.year_of_study <= 1;
 
 // Junior standing: one course credit in each area and each skill by the end of the fourth term.
@@ -166,7 +184,7 @@ constraint sophomore_qr "One QR course credit by the end of the sophomore year" 
 constraint sophomore_wr "One WR course credit by the end of the sophomore year" when not fact sophomore_postponed in requirements [writing]:
   at least 1 credits where attempt.year_of_study <= 2;
 
-constraint sophomore_language "One language course credit by the end of the sophomore year" when not fact sophomore_postponed in roles [language]:
+constraint sophomore_language "One language course credit by the end of the sophomore year" when not fact sophomore_postponed in subtree language:
   at least 1 credits where attempt.year_of_study <= 2;
 
 // A postponement moves these to the fifth term. That is approximated as the junior year, where
@@ -189,5 +207,5 @@ constraint junior_qr "QR requirement complete by the end of the junior year" whe
 constraint junior_wr "WR requirement complete by the end of the junior year" when not fact junior_postponed in requirements [writing]:
   at least 2 credits where attempt.year_of_study <= 3;
 
-constraint junior_language "Language requirement complete by the end of the junior year" when not fact junior_postponed in roles [language]:
+constraint junior_language "Language requirement complete by the end of the junior year" when not fact junior_postponed in subtree language:
   all where attempt.year_of_study <= 3;
